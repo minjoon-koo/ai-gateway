@@ -1,0 +1,11 @@
+# 환경 변수 (API Key 포함)
+.env
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
