@@ -92,6 +92,10 @@ litellm --config ./litellm/config.yaml --port 4000
 
 ```
 ai-gateway/
+├── docs/
+│   ├── llm-security-frameworks.md    # LLM 보안 프레임워크 정리 (OWASP, NIST, MITRE, EU AI Act)
+│   ├── mosaic-ai-gateway.md          # Mosaic AI Gateway(Databricks) 제품 분석
+│   └── litellm-vs-mosaic-comparison.md  # LiteLLM vs Mosaic 비교 분석
 ├── litellm/
 │   └── config.yaml          # LiteLLM 모델 설정 (모델 목록, API Key 매핑)
 ├── docker-compose.yml        # Docker 환경용 (가상화 지원 PC에서 사용)
@@ -143,7 +147,47 @@ PC에서 가상화를 지원하지 않거나 BIOS에서 비활성화된 경우:
 - **해결 1**: BIOS에서 Intel VT-x / AMD-V 활성화
 - **해결 2**: Docker 대신 pip으로 직접 설치 (이 문서의 Quick Start 참고)
 
-## 진행 과정
+## 재시작 가이드 (이어서 작업하기)
+
+이미 한 번 환경 구성을 완료한 PC에서 다시 시작할 때는 아래 단계만 실행하면 됩니다.
+
+### 1. PostgreSQL 실행 확인
+
+PostgreSQL은 Windows 서비스로 자동 실행됩니다. 확인:
+
+```powershell
+$env:PGPASSWORD = "postgres"
+& "C:\Program Files\PostgreSQL\16\bin\psql.exe" -U postgres -c "SELECT 1;"
+```
+
+### 2. LiteLLM Proxy 서버 실행
+
+```powershell
+cd c:\git\ai-gateway
+$env:PYTHONIOENCODING = "utf-8"
+$env:LITELLM_MASTER_KEY = "sk-litellm-master-key-1234"
+$env:DATABASE_URL = "postgresql://postgres:postgres@localhost:5432/litellm"
+chcp 65001
+litellm --config ./litellm/config.yaml --port 4000
+```
+
+### 3. 관리자 UI 접속
+
+- **URL**: http://localhost:4000/ui
+- **Username**: `admin`
+- **Password**: `sk-litellm-master-key-1234`
+
+### 서버 종료
+
+```powershell
+# LiteLLM 실행 중인 터미널에서 Ctrl+C
+# 또는 프로세스 강제 종료
+Get-Process -Name "python*" | Stop-Process -Force
+```
+
+---
+
+## 진행 상황
 
 ### Phase 1. 로컬 환경 구성 및 관리자 화면 확인
 
@@ -153,9 +197,27 @@ PC에서 가상화를 지원하지 않거나 BIOS에서 비활성화된 경우:
 - [x] 관리자 UI 대시보드 접속 확인
 - [ ] LLM 모델 연동 테스트 (API 호출)
 
-### Phase 2. (예정)
+### Phase 2. 가드레일 테스트 (OWASP Top 10 기준)
 
-> Phase 1 완료 후 확장 계획 수립
+> `docs/llm-security-frameworks.md` 참고
+
+- [ ] LLM01 Prompt Injection 탐지 테스트 (`lakera_prompt_injection`)
+- [ ] LLM02 PII 마스킹 테스트 (`presidio`)
+- [ ] LLM02 Secret Detection 테스트 (`hide_secrets`)
+- [ ] LLM10 Rate Limit / Budget 설정 테스트
+- [ ] LLM05 Content Moderation 테스트
+
+### Phase 3. (예정)
+
+> Phase 2 완료 후 확장 계획 수립
+
+## 문서 목록
+
+| 문서 | 내용 |
+|------|------|
+| [LLM 보안 프레임워크](docs/llm-security-frameworks.md) | OWASP Top 10, NIST AI 600-1, MITRE ATLAS, EU AI Act 정리 |
+| [Mosaic AI Gateway](docs/mosaic-ai-gateway.md) | Databricks Mosaic AI Gateway 제품 분석 |
+| [LiteLLM vs Mosaic 비교](docs/litellm-vs-mosaic-comparison.md) | 두 제품의 기능/보안/장단점 비교 분석 |
 
 ## 기술 스택
 
